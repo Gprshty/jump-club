@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>8-Bit Jump Club</title>
+<style>
+:root{color-scheme:dark;--navy:#10172c;--cream:#fff5d7;--yellow:#ffd43b;--red:#f04f42;--green:#43d17a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);font-family:system-ui,-apple-system,sans-serif;color:var(--cream)}
+#game{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden;background:linear-gradient(#80d6ff 0 56%,#4baf62 56% 58%,#b8743a 58%);image-rendering:pixelated}
+#sun{position:absolute;top:10%;right:12%;width:clamp(46px,9vw,110px);aspect-ratio:1;background:#ffe36b;box-shadow:0 0 0 14px #ffe36b33,0 0 60px #fff2a855}
+.cloud{position:absolute;width:130px;height:32px;background:#fff;border-image:none;box-shadow:24px -18px 0 -4px #fff,58px -18px 0 -4px #fff,83px 0 #fff;opacity:.88;animation:cloudmove 24s linear infinite}
+.cloud.one{top:16%;left:9%}.cloud.two{top:29%;right:11%;transform:scale(.72);animation-duration:31s;animation-direction:reverse}
+@keyframes cloudmove{from{translate:-10vw 0}to{translate:110vw 0}}
+.hill{position:absolute;bottom:42%;width:42vw;height:22vw;background:#3c9951;clip-path:polygon(0 100%,0 90%,22% 90%,22% 70%,35% 70%,35% 45%,52% 45%,52% 15%,68% 15%,68% 52%,80% 52%,80% 75%,100% 75%,100% 100%)}
+.hill.a{left:-8vw}.hill.b{right:-5vw;transform:scaleX(-1);background:#2f7d43}
+#ground{position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-linear-gradient(90deg,transparent 0 62px,#8e542d 62px 124px),repeating-linear-gradient(0deg,#b8743a 0 35px,#a76331 35px 70px);border-top:14px solid #5ccc4a}
+#stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#hero-wrap{position:absolute;left:50%;bottom:42%;width:144px;height:224px;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(10px 12px 0 #15202b44)}
+#hero{width:100%;height:100%;overflow:visible;shape-rendering:crispEdges}
+#hero-wrap.jumping{animation:hero-jump .62s cubic-bezier(.2,.7,.25,1)}
+@keyframes hero-jump{0%{transform:translateX(-50%) translateY(0) scale(1)}32%{transform:translateX(-50%) translateY(-190px) scale(1.05,.94)}58%{transform:translateX(-50%) translateY(-160px) scale(.98,1.02)}82%{transform:translateX(-50%) translateY(0) scale(.92,1.08)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
+#shadow{position:absolute;left:50%;bottom:42%;width:118px;height:18px;transform:translateX(-50%);background:#17223855;border-radius:50%;filter:blur(2px)}.shadow-squash{animation:shadow-jump .62s ease-out}@keyframes shadow-jump{40%{transform:translateX(-50%) scaleX(.52);opacity:.25}100%{transform:translateX(-50%) scaleX(1);opacity:1}}
+#hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.panel{background:#10172ce8;border:3px solid var(--cream);box-shadow:5px 5px 0 #10172c66;padding:10px 14px;min-width:116px}
+.kicker{font-size:11px;letter-spacing:.16em;font-weight:900;color:#b8cee1}.value{font-size:clamp(24px,5vw,42px);font-weight:1000;line-height:1.05;color:var(--yellow);font-variant-numeric:tabular-nums}.small{font-size:12px;color:#d8e5ee;margin-top:3px}
+#right{display:flex;gap:8px;align-items:flex-start}#weight-panel{pointer-events:auto;display:flex;align-items:center;gap:8px;min-width:0}#weight{width:58px;background:transparent;border:0;border-bottom:2px solid var(--yellow);color:white;font-size:19px;font-weight:800;text-align:center;outline:none}
+#title{position:absolute;top:24%;left:50%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:4px 4px #172238;white-space:nowrap}.title-main{font-size:clamp(22px,5vw,48px);font-weight:1000;letter-spacing:.08em}.title-sub{font-size:12px;font-weight:800;letter-spacing:.15em}
+#toast{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);font-size:clamp(24px,6vw,54px);font-weight:1000;color:white;text-shadow:4px 4px #e8402e;white-space:nowrap;opacity:0;pointer-events:none}.toast-pop{animation:toast-pop .8s ease-out forwards}@keyframes toast-pop{0%{opacity:0;transform:translate(-50%,0) scale(.7)}18%{opacity:1;transform:translate(-50%,-40px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-100px) scale(1)}}
+#bottom{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px}
+#jump{pointer-events:auto;min-width:220px;padding:17px 28px;background:var(--yellow);border:4px solid #fff7d7;color:#11172a;font-size:20px;font-weight:1000;letter-spacing:.08em;box-shadow:0 8px 0 #c18f18,0 14px 30px #10172c55;border-radius:5px;touch-action:manipulation;cursor:pointer}#jump:active{transform:translateY(5px);box-shadow:0 3px 0 #c18f18}#finish,#shake-toggle,#install-app{background:#10172c;color:#fff;border:2px solid #fff5d7;border-radius:4px;padding:8px 14px;font-weight:900;letter-spacing:.06em;cursor:pointer}#shake-toggle.enabled{background:#43d17a;color:#10172c}#shake-status{font-size:11px;color:#fff;font-weight:800;min-height:14px;text-shadow:1px 2px #172238}#install-app[hidden]{display:none}#hint{font-size:12px;font-weight:800;letter-spacing:.04em;text-shadow:1px 2px #172238}
+#result{position:absolute;inset:0;display:grid;place-items:center;background:#10172cbb;opacity:0;pointer-events:none;transition:opacity .35s}#result.show{opacity:1;pointer-events:auto}.card{width:min(88vw,420px);background:var(--cream);color:#10172c;padding:25px;border:5px solid #fff;box-shadow:10px 10px #10172c;font-weight:800;text-align:center}.card h2{font-size:32px;margin:0 0 8px}.card .total{font-size:48px;color:#e8402e;font-weight:1000}.card button{margin-top:16px;background:#10172c;color:#fff;padding:12px 22px;border:0;font-size:16px;font-weight:900;cursor:pointer}
+#sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden}.spark{position:absolute;width:10px;height:10px;background:var(--yellow);animation:pop .65s steps(4,end) forwards}@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(180deg);opacity:0}}
+#disclaimer{position:absolute;right:12px;bottom:12px;font-size:10px;color:#16233a99;font-weight:700}
+@media(max-width:480px){#hero-wrap{width:116px;height:180px}.panel{padding:8px 10px;min-width:92px}.kicker{font-size:9px}#weight-panel{gap:4px}#weight{width:44px;font-size:16px}#bottom{bottom:max(18px,env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<main id="game" aria-label="8-bit jump calorie game">
+  <div id="sun"></div><div class="cloud one"></div><div class="cloud two"></div><div class="hill a"></div><div class="hill b"></div><div id="ground"></div>
+  <div id="title"><div class="title-main">JUMP CLUB</div><div class="title-sub">SPACE TO JUMP · STACK YOUR SCORE</div></div>
+  <div id="shadow"></div>
+  <div id="hero-wrap" aria-label="pixel hero">
+    <svg id="hero" viewBox="0 0 144 224" role="img" aria-hidden="true">
+      <!-- pixel-art man, 12px grid -->
+      <g shape-rendering="crispEdges">
+        <rect x="48" y="12" width="48" height="12" fill="#5a3416"/><rect x="36" y="24" width="72" height="12" fill="#5a3416"/>
+        <rect x="36" y="36" width="72" height="48" fill="#f5b589"/><rect x="48" y="48" width="12" height="12" fill="#111"/><rect x="84" y="48" width="12" height="12" fill="#111"/><rect x="60" y="72" width="24" height="8" fill="#1a1a1a"/>
+        <rect x="24" y="84" width="96" height="60" fill="#e8402e"/><rect x="36" y="144" width="72" height="48" fill="#2d4fd1"/>
+        <rect x="36" y="180" width="24" height="24" fill="#2d4fd1"/><rect x="84" y="180" width="24" height="24" fill="#2d4fd1"/>
+        <rect x="24" y="204" width="36" height="12" fill="#f2f2f2"/><rect x="84" y="204" width="36" height="12" fill="#f2f2f2"/>
+        <rect x="18" y="90" width="12" height="48" fill="#e8402e"/><rect x="114" y="90" width="12" height="48" fill="#e8402e"/>
+        <rect x="18" y="138" width="12" height="24" fill="#f5b589"/><rect x="114" y="138" width="12" height="24" fill="#f5b589"/>
+      </g>
+    </svg>
+  </div>
+  <div id="hud">
+    <div class="panel"><div class="kicker">JUMPS</div><div id="jumps" class="value">0</div></div>
+    <div id="right">
+      <div class="panel"><div class="kicker">EST. BURN</div><div class="value"><span id="kcal">0.00</span><small style="font-size:.42em"> kcal</small></div><div id="per-jump" class="small">~0.13 kcal / jump</div></div>
+      <div id="weight-panel" class="panel"><label class="kicker" for="weight">WEIGHT</label><input id="weight" type="number" inputmode="decimal" min="35" max="200" value="70"><span class="small">kg</span></div>
+    </div>
+  </div>
+  <div id="toast">+0.13 kcal!</div>
+  <div id="sparkles"></div>
+  <div id="bottom"><button id="jump" type="button">JUMP <span>␣</span></button><button id="shake-toggle" type="button" aria-pressed="false">ENABLE SHAKE TO JUMP</button><div id="shake-status">SHAKE CONTROL OFF</div><button id="install-app" type="button" hidden>INSTALL APP</button><button id="finish" type="button">SHOW SESSION RESULT</button><div id="hint">PRESS SPACE · TAP JUMP · OR SHAKE YOUR PHONE</div></div>
+  <div id="result"><div class="card"><h2>SESSION COMPLETE!</h2><div id="final-jumps">0 jumps</div><div class="total"><span id="final-kcal">0.00</span> kcal</div><div class="small" style="color:#343a50">Estimated energy, based on your weight and vigorous jumping.</div><button id="again">JUMP AGAIN</button></div></div>
+  <div id="disclaimer">Estimate: 8 MET vigorous effort × active jump time (~0.8 s). Actual burn varies.</div>
+</main>
+<script>
+(() => {
+  const hero = document.querySelector('#hero-wrap');
+  const shadow = document.querySelector('#shadow');
+  const countEl = document.querySelector('#jumps');
+  const kcalEl = document.querySelector('#kcal');
+  const weightEl = document.querySelector('#weight');
+  const perJumpEl = document.querySelector('#per-jump');
+  const toast = document.querySelector('#toast');
+  const button = document.querySelector('#jump');
+  const result = document.querySelector('#result');
+  const shakeButton = document.querySelector('#shake-toggle');
+  const shakeStatus = document.querySelector('#shake-status');
+  const installButton = document.querySelector('#install-app');
+  let jumps = 0;
+  let busy = false;
+  let shakeEnabled = false;
+  let lastShakeAt = 0;
+  let gravity = null;
+  let deferredInstallPrompt = null;
+  const SHAKE_THRESHOLD = 13; // m/s²; firm shake, filters ordinary handling
+  const SHAKE_COOLDOWN_MS = 800;
+  const MET = 8;
+  const ACTIVE_SECONDS = 0.8;
+  const kcalForJump = () => MET * 3.5 * Number(weightEl.value || 70) / 200 * ACTIVE_SECONDS / 60;
+  const fmt = n => n.toFixed(2);
+  function update() {
+    const each = kcalForJump();
+    countEl.textContent = String(jumps);
+    kcalEl.textContent = fmt(jumps * each);
+    perJumpEl.textContent = `~${fmt(each)} kcal / jump`;
+  }
+  function burst() {
+    const layer = document.querySelector('#sparkles');
+    const rect = hero.getBoundingClientRect();
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('i');
+      const a = Math.PI * 2 * i / 12;
+      el.className = 'spark';
+      el.style.left = `${rect.left + rect.width / 2}px`;
+      el.style.top = `${rect.top + rect.height / 2}px`;
+      el.style.setProperty('--dx', `${Math.cos(a) * (54 + (i % 3) * 14)}px`);
+      el.style.setProperty('--dy', `${Math.sin(a) * (54 + (i % 3) * 14)}px`);
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+  }
+  function jump() {
+    if (busy || result.classList.contains('show')) return;
+    busy = true;
+    jumps++;
+    update();
+    const each = fmt(kcalForJump());
+    toast.textContent = `+${each} kcal!`;
+    hero.classList.remove('jumping');
+    toast.classList.remove('toast-pop');
+    void hero.offsetWidth;
+    hero.classList.add('jumping');
+    toast.classList.add('toast-pop');
+    shadow.classList.remove('shadow-squash');
+    void shadow.offsetWidth;
+    shadow.classList.add('shadow-squash');
+    window.setTimeout(() => { busy = false; hero.classList.remove('jumping'); }, 650);
+    burst();
+    if (navigator.vibrate) navigator.vibrate(25);
+  }
+  function onKey(e) {
+    if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+      e.preventDefault();
+      if (!e.repeat) jump();
+    }
+    if ((e.key === 'r' || e.key === 'R') && result.classList.contains('show')) reset();
+  }
+  function reset() {
+    jumps = 0;
+    busy = false;
+    result.classList.remove('show');
+    update();
+  }
+  function onMotion(event) {
+    if (!shakeEnabled || busy) return;
+    const a = event.acceleration;
+    let magnitude;
+    if (a && Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(a.z)) {
+      magnitude = Math.hypot(a.x, a.y, a.z);
+    } else {
+      const g = event.accelerationIncludingGravity;
+      if (!g || !Number.isFinite(g.x) || !Number.isFinite(g.y) || !Number.isFinite(g.z)) return;
+      if (!gravity) gravity = { x: g.x, y: g.y, z: g.z };
+      gravity.x = gravity.x * 0.85 + g.x * 0.15;
+      gravity.y = gravity.y * 0.85 + g.y * 0.15;
+      gravity.z = gravity.z * 0.85 + g.z * 0.15;
+      magnitude = Math.hypot(g.x - gravity.x, g.y - gravity.y, g.z - gravity.z);
+    }
+    const now = performance.now();
+    if (magnitude >= SHAKE_THRESHOLD && now - lastShakeAt >= SHAKE_COOLDOWN_MS) {
+      lastShakeAt = now;
+      jump();
+    }
+  }
+  shakeButton.addEventListener('click', () => {
+    shakeEnabled = !shakeEnabled;
+    shakeButton.classList.toggle('enabled', shakeEnabled);
+    shakeButton.setAttribute('aria-pressed', String(shakeEnabled));
+    shakeButton.textContent = shakeEnabled ? 'SHAKE CONTROL ON' : 'ENABLE SHAKE TO JUMP';
+    shakeStatus.textContent = shakeEnabled ? 'SHAKE FIRMLY TO JUMP · 0.8 SEC COOLDOWN' : 'SHAKE CONTROL OFF';
+    if (shakeEnabled) {
+      if (!('DeviceMotionEvent' in window)) {
+        shakeEnabled = false;
+        shakeButton.classList.remove('enabled');
+        shakeButton.setAttribute('aria-pressed', 'false');
+        shakeButton.textContent = 'ENABLE SHAKE TO JUMP';
+        shakeStatus.textContent = 'MOTION SENSOR NOT AVAILABLE IN THIS BROWSER';
+        return;
+      }
+      gravity = null;
+      window.addEventListener('devicemotion', onMotion, { passive: true });
+    } else {
+      window.removeEventListener('devicemotion', onMotion);
+      gravity = null;
+    }
+  });
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  button.addEventListener('click', jump);
+  document.addEventListener('keydown', onKey);
+  weightEl.addEventListener('input', update);
+  document.querySelector('#again').addEventListener('click', reset);
+  document.querySelector('#finish').addEventListener('click', showResult);
+  window.addEventListener('keydown', e => { if (e.code === 'Escape') showResult(); });
+  function showResult() {
+    document.querySelector('#final-jumps').textContent = `${jumps} jumps`;
+    document.querySelector('#final-kcal').textContent = fmt(jumps * kcalForJump());
+    result.classList.add('show');
+  }
+  update();
+})();
+</script>
+</body>
+</html>
