@@ -11,20 +11,13 @@
 <style>
 :root{color-scheme:dark;--navy:#10172c;--cream:#fff5d7;--yellow:#ffd43b;--red:#f04f42;--green:#43d17a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);font-family:system-ui,-apple-system,sans-serif;color:var(--cream)}
-#game{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden;background:linear-gradient(#80d6ff 0 56%,#4baf62 56% 58%,#b8743a 58%);image-rendering:pixelated}
-#sun{position:absolute;top:10%;right:12%;width:clamp(46px,9vw,110px);aspect-ratio:1;background:#ffe36b;box-shadow:0 0 0 14px #ffe36b33,0 0 60px #fff2a855}
-.cloud{position:absolute;width:130px;height:32px;background:#fff;border-image:none;box-shadow:24px -18px 0 -4px #fff,58px -18px 0 -4px #fff,83px 0 #fff;opacity:.88;animation:cloudmove 24s linear infinite}
-.cloud.one{top:16%;left:9%}.cloud.two{top:29%;right:11%;transform:scale(.72);animation-duration:31s;animation-direction:reverse}
-@keyframes cloudmove{from{translate:-10vw 0}to{translate:110vw 0}}
-.hill{position:absolute;bottom:42%;width:42vw;height:22vw;background:#3c9951;clip-path:polygon(0 100%,0 90%,22% 90%,22% 70%,35% 70%,35% 45%,52% 45%,52% 15%,68% 15%,68% 52%,80% 52%,80% 75%,100% 75%,100% 100%)}
-.hill.a{left:-8vw}.hill.b{right:-5vw;transform:scaleX(-1);background:#2f7d43}
-#ground{position:absolute;left:0;right:0;bottom:0;height:42%;background:repeating-linear-gradient(90deg,transparent 0 62px,#8e542d 62px 124px),repeating-linear-gradient(0deg,#b8743a 0 35px,#a76331 35px 70px);border-top:14px solid #5ccc4a}
+#game{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden;background:linear-gradient(180deg,rgba(12,20,28,.28),rgba(12,20,28,.04) 42%,rgba(12,20,28,.10)),url("./assets/porch-south-india.jpg") center 58%/cover no-repeat}
 #stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-#hero-wrap{position:absolute;left:50%;bottom:42%;width:144px;height:224px;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(10px 12px 0 #15202b44)}
-#hero{width:100%;height:100%;overflow:visible;shape-rendering:crispEdges}
+#hero-wrap{position:absolute;left:50%;bottom:18%;width:min(64vw,380px);height:min(52vh,560px);transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 10px 14px #10172c66)}
+#hero{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 #hero-wrap.jumping{animation:hero-jump .62s cubic-bezier(.2,.7,.25,1)}
 @keyframes hero-jump{0%{transform:translateX(-50%) translateY(0) scale(1)}32%{transform:translateX(-50%) translateY(-190px) scale(1.05,.94)}58%{transform:translateX(-50%) translateY(-160px) scale(.98,1.02)}82%{transform:translateX(-50%) translateY(0) scale(.92,1.08)}100%{transform:translateX(-50%) translateY(0) scale(1)}}
-#shadow{position:absolute;left:50%;bottom:42%;width:118px;height:18px;transform:translateX(-50%);background:#17223855;border-radius:50%;filter:blur(2px)}.shadow-squash{animation:shadow-jump .62s ease-out}@keyframes shadow-jump{40%{transform:translateX(-50%) scaleX(.52);opacity:.25}100%{transform:translateX(-50%) scaleX(1);opacity:1}}
+#shadow{position:absolute;left:50%;bottom:18%;width:min(42vw,260px);height:18px;transform:translateX(-50%);background:#17223855;border-radius:50%;filter:blur(2px)}.shadow-squash{animation:shadow-jump .62s ease-out}@keyframes shadow-jump{40%{transform:translateX(-50%) scaleX(.52);opacity:.25}100%{transform:translateX(-50%) scaleX(1);opacity:1}}
 #hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 .panel{background:#10172ce8;border:3px solid var(--cream);box-shadow:5px 5px 0 #10172c66;padding:10px 14px;min-width:116px}
 .kicker{font-size:11px;letter-spacing:.16em;font-weight:900;color:#b8cee1}.value{font-size:clamp(24px,5vw,42px);font-weight:1000;line-height:1.05;color:var(--yellow);font-variant-numeric:tabular-nums}.small{font-size:12px;color:#d8e5ee;margin-top:3px}
@@ -35,28 +28,16 @@
 #jump{pointer-events:auto;min-width:220px;padding:17px 28px;background:var(--yellow);border:4px solid #fff7d7;color:#11172a;font-size:20px;font-weight:1000;letter-spacing:.08em;box-shadow:0 8px 0 #c18f18,0 14px 30px #10172c55;border-radius:5px;touch-action:manipulation;cursor:pointer}#jump:active{transform:translateY(5px);box-shadow:0 3px 0 #c18f18}#finish,#shake-toggle,#install-app{background:#10172c;color:#fff;border:2px solid #fff5d7;border-radius:4px;padding:8px 14px;font-weight:900;letter-spacing:.06em;cursor:pointer}#shake-toggle.enabled{background:#43d17a;color:#10172c}#shake-status{font-size:11px;color:#fff;font-weight:800;min-height:14px;text-shadow:1px 2px #172238}#install-app[hidden]{display:none}#hint{font-size:12px;font-weight:800;letter-spacing:.04em;text-shadow:1px 2px #172238}
 #result{position:absolute;inset:0;display:grid;place-items:center;background:#10172cbb;opacity:0;pointer-events:none;transition:opacity .35s}#result.show{opacity:1;pointer-events:auto}.card{width:min(88vw,420px);background:var(--cream);color:#10172c;padding:25px;border:5px solid #fff;box-shadow:10px 10px #10172c;font-weight:800;text-align:center}.card h2{font-size:32px;margin:0 0 8px}.card .total{font-size:48px;color:#e8402e;font-weight:1000}.card button{margin-top:16px;background:#10172c;color:#fff;padding:12px 22px;border:0;font-size:16px;font-weight:900;cursor:pointer}
 #sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden}.spark{position:absolute;width:10px;height:10px;background:var(--yellow);animation:pop .65s steps(4,end) forwards}@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(180deg);opacity:0}}
-#disclaimer{position:absolute;right:12px;bottom:12px;font-size:10px;color:#16233a99;font-weight:700}
-@media(max-width:480px){#hero-wrap{width:116px;height:180px}.panel{padding:8px 10px;min-width:92px}.kicker{font-size:9px}#weight-panel{gap:4px}#weight{width:44px;font-size:16px}#bottom{bottom:max(18px,env(safe-area-inset-bottom))}}
+#disclaimer{position:absolute;right:12px;bottom:6px;font-size:10px;color:#fff;font-weight:700;text-shadow:0 1px 4px #10172c}
+@media(max-width:480px){#hero-wrap{width:min(64vw,300px);height:min(48vh,440px)}.panel{padding:8px 10px;min-width:92px}.kicker{font-size:9px}#weight-panel{gap:4px}#weight{width:44px;font-size:16px}#bottom{bottom:max(18px,env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
 <main id="game" aria-label="8-bit jump calorie game">
-  <div id="sun"></div><div class="cloud one"></div><div class="cloud two"></div><div class="hill a"></div><div class="hill b"></div><div id="ground"></div>
-  <div id="title"><div class="title-main">JUMP CLUB</div><div class="title-sub">SPACE TO JUMP · STACK YOUR SCORE</div></div>
+    <div id="title"><div class="title-main">JUMP CLUB</div><div class="title-sub">SPACE TO JUMP · STACK YOUR SCORE</div></div>
   <div id="shadow"></div>
-  <div id="hero-wrap" aria-label="pixel hero">
-    <svg id="hero" viewBox="0 0 144 224" role="img" aria-hidden="true">
-      <!-- pixel-art man, 12px grid -->
-      <g shape-rendering="crispEdges">
-        <rect x="48" y="12" width="48" height="12" fill="#5a3416"/><rect x="36" y="24" width="72" height="12" fill="#5a3416"/>
-        <rect x="36" y="36" width="72" height="48" fill="#f5b589"/><rect x="48" y="48" width="12" height="12" fill="#111"/><rect x="84" y="48" width="12" height="12" fill="#111"/><rect x="60" y="72" width="24" height="8" fill="#1a1a1a"/>
-        <rect x="24" y="84" width="96" height="60" fill="#e8402e"/><rect x="36" y="144" width="72" height="48" fill="#2d4fd1"/>
-        <rect x="36" y="180" width="24" height="24" fill="#2d4fd1"/><rect x="84" y="180" width="24" height="24" fill="#2d4fd1"/>
-        <rect x="24" y="204" width="36" height="12" fill="#f2f2f2"/><rect x="84" y="204" width="36" height="12" fill="#f2f2f2"/>
-        <rect x="18" y="90" width="12" height="48" fill="#e8402e"/><rect x="114" y="90" width="12" height="48" fill="#e8402e"/>
-        <rect x="18" y="138" width="12" height="24" fill="#f5b589"/><rect x="114" y="138" width="12" height="24" fill="#f5b589"/>
-      </g>
-    </svg>
+  <div id="hero-wrap" aria-label="South Indian man jumping">
+    <img id="hero" src="./assets/man-south-indian.png" alt="A South Indian man in a teal shirt and dark trousers" draggable="false">
   </div>
   <div id="hud">
     <div class="panel"><div class="kicker">JUMPS</div><div id="jumps" class="value">0</div></div>
