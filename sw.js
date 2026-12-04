@@ -1,5 +1,5 @@
-const CACHE = "jump-club-v4";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./assets/porch-south-india.jpg", "./assets/man-south-indian.png"];
+const CACHE = "jump-club-v5";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./assets/porch-south-india.jpg", "./assets/man-south-indian-illustrated-v2.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();
